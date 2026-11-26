@@ -1,0 +1,12 @@
+[package]
+name = "mini"
+version = "0.1.0"
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+serde.workspace = true
+tracing.workspace = true
+winit.workspace = true
