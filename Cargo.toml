@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["mini/mini_executor", "mini/mini_program", "mini/mini_frontend"]
+members = ["mini"]
 
 [workspace.package]
 edition = "2024"
@@ -11,12 +11,8 @@ nursery = "warn"
 todo = "warn"
 
 [workspace.dependencies]
-
 anyhow = "1.0.105"
 itertools = "0.15.0"
-mini_executor = { path = "mini/mini_executor" }
-mini_frontend = { path = "mini/mini_frontend" }
-mini_program = { path = "mini/mini_program" }
 pollster = "1.0.3"
 serde = { version = "1.0.229", features = ["derive"] }
 tracing = "0.1.44"

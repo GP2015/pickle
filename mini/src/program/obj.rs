@@ -1,4 +1,4 @@
-use crate::instr::Instr;
+use crate::program::instr::Instr;
 use alloc::vec::Vec;
 use serde::{Deserialize, Serialize};
 

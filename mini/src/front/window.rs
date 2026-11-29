@@ -1,6 +1,6 @@
-use crate::renderer::Renderer;
+use crate::front::renderer::Renderer;
 use alloc::sync::Arc;
-use mini_executor::Executor;
+use mini::exec::Executor;
 use tracing::error;
 use winit::{
     application::ApplicationHandler,

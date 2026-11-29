@@ -1,14 +1,18 @@
 #![no_std]
 extern crate alloc;
 
-mod renderer;
-mod window;
+mod front;
 
-use mini_executor::Executor;
-use mini_program::{Instr, Object, Program, instr::MotionVar};
+use crate::front::window::App;
+use mini::{
+    exec::Executor,
+    program::{
+        Program,
+        instr::{Instr, MotionVar},
+        obj::Object,
+    },
+};
 use winit::event_loop::{ControlFlow, EventLoop};
-
-use crate::window::App;
 
 fn test_program() -> Program {
     let mut program = Program::new();
@@ -29,9 +33,8 @@ fn main() {
     let executor = Executor::new(&program);
 
     let mut app = App::new(executor);
-
     let event_loop = EventLoop::new().unwrap();
-    event_loop.set_control_flow(ControlFlow::Poll);
+    event_loop.set_control_flow(ControlFlow::Wait);
 
     event_loop.run_app(&mut app).unwrap();
 }

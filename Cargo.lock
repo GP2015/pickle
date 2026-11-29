@@ -768,32 +768,16 @@ dependencies = [
 ]
 
 [[package]]
-name = "mini_executor"
-version = "0.1.0"
-dependencies = [
- "itertools",
- "mini_program",
-]
-
-[[package]]
-name = "mini_frontend"
+name = "mini"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "mini_executor",
- "mini_program",
+ "itertools",
  "pollster",
  "serde",
  "tracing",
  "wgpu",
  "winit",
-]
-
-[[package]]
-name = "mini_program"
-version = "0.1.0"
-dependencies = [
- "serde",
 ]
 
 [[package]]

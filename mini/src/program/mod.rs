@@ -1,11 +1,7 @@
-#![no_std]
-extern crate alloc;
-
 pub mod instr;
 pub mod obj;
 
-pub use crate::{instr::Instr, obj::Object};
-
+use crate::program::obj::Object;
 use alloc::vec::Vec;
 use serde::{Deserialize, Serialize};
 

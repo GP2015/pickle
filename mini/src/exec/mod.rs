@@ -1,12 +1,8 @@
-#![no_std]
-extern crate alloc;
-
 mod obj;
 
-use crate::obj::ObjState;
+use crate::{exec::obj::ObjState, program::Program};
 use alloc::{vec, vec::Vec};
 use itertools::izip;
-use mini_program::Program;
 
 pub struct Executor<'a> {
     program: &'a Program,

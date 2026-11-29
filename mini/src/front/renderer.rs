@@ -1,5 +1,5 @@
 use alloc::{sync::Arc, vec};
-use anyhow::Result;
+use anyhow::{Result, bail};
 use core::iter;
 use wgpu::{
     BackendOptions, Backends, Color, CommandEncoderDescriptor, CurrentSurfaceTexture, Device,
@@ -91,8 +91,6 @@ impl Renderer {
     }
 
     pub fn render(&self) -> Result<()> {
-        self.window.request_redraw();
-
         if !self.is_surface_configured {
             return Ok(());
         }
@@ -110,7 +108,7 @@ impl Renderer {
                 return Ok(());
             }
             CurrentSurfaceTexture::Lost => {
-                anyhow::bail!("Lost device");
+                bail!("Lost device");
             }
         };
 
@@ -131,12 +129,7 @@ impl Renderer {
                 resolve_target: None,
                 depth_slice: None,
                 ops: Operations {
-                    load: LoadOp::Clear(Color {
-                        r: 0.1,
-                        g: 0.2,
-                        b: 0.3,
-                        a: 1.0,
-                    }),
+                    load: LoadOp::Clear(Color::BLACK),
                     store: StoreOp::Store,
                 },
             })],
@@ -149,6 +142,7 @@ impl Renderer {
         self.queue.submit(iter::once(encoder.finish()));
         self.queue.present(output);
 
+        self.window.request_redraw();
         Ok(())
     }
 }

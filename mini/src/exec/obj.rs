@@ -1,4 +1,4 @@
-use mini_program::{Instr, instr::MotionVar};
+use crate::program::instr::{Instr, MotionVar};
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct ObjState {
