@@ -3,7 +3,6 @@ extern crate alloc;
 
 mod front;
 
-use crate::front::window::App;
 use mini::{
     exec::Executor,
     program::{
@@ -12,7 +11,6 @@ use mini::{
         obj::Object,
     },
 };
-use winit::event_loop::{ControlFlow, EventLoop};
 
 fn test_program() -> Program {
     let mut program = Program::new();
@@ -32,9 +30,5 @@ fn main() {
     let program = test_program();
     let executor = Executor::new(&program);
 
-    let mut app = App::new(executor);
-    let event_loop = EventLoop::new().unwrap();
-    event_loop.set_control_flow(ControlFlow::Wait);
-
-    event_loop.run_app(&mut app).unwrap();
+    front::run(executor);
 }

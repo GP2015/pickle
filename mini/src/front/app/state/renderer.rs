@@ -1,12 +1,13 @@
-use alloc::{sync::Arc, vec};
-use anyhow::{Result, bail};
+use alloc::{boxed::Box, sync::Arc, vec};
+use anyhow::{Result, anyhow, bail};
 use core::iter;
 use wgpu::{
-    BackendOptions, Backends, Color, CommandEncoderDescriptor, CurrentSurfaceTexture, Device,
-    DeviceDescriptor, ExperimentalFeatures, Features, Instance, InstanceDescriptor, InstanceFlags,
-    Limits, LoadOp, MemoryBudgetThresholds, MemoryHints, Operations, PowerPreference, Queue,
-    RenderPassColorAttachment, RenderPassDescriptor, RequestAdapterOptions, StoreOp, Surface,
-    SurfaceColorSpace, SurfaceConfiguration, TextureUsages, TextureViewDescriptor, Trace,
+    BackendOptions, Backends, Color, CommandEncoderDescriptor, CompositeAlphaMode,
+    CurrentSurfaceTexture, Device, DeviceDescriptor, ExperimentalFeatures, Features, Instance,
+    InstanceDescriptor, InstanceFlags, Limits, LoadOp, MemoryBudgetThresholds, MemoryHints,
+    Operations, PowerPreference, PresentMode, Queue, QueueDescriptor, RenderPassColorAttachment,
+    RenderPassDescriptor, RequestAdapterOptions, StoreOp, Surface, SurfaceColorSpace,
+    SurfaceConfiguration, TextureFormat, TextureUsages, TextureViewDescriptor, Trace,
 };
 use winit::window::Window;
 
@@ -21,54 +22,71 @@ pub struct Renderer {
 }
 
 impl Renderer {
-    pub fn new(window: Arc<Window>) -> Result<Self> {
+    pub async fn new(window: Arc<Window>) -> Result<Self> {
         let size = window.inner_size();
 
         let instance = Instance::new(InstanceDescriptor {
-            backends: Backends::PRIMARY,
-            flags: InstanceFlags::default(),
+            backends: Backends::all(),
+            flags: InstanceFlags::empty(),
             memory_budget_thresholds: MemoryBudgetThresholds::default(),
             backend_options: BackendOptions::default(),
-            display: None,
+            display: Some(Box::new(window.clone())),
         });
 
         let surface = instance.create_surface(window.clone())?;
 
-        let adapter = pollster::block_on(instance.request_adapter(&RequestAdapterOptions {
-            power_preference: PowerPreference::default(),
-            force_fallback_adapter: false,
-            compatible_surface: Some(&surface),
-            apply_limit_buckets: true,
-        }))?;
+        let adapter = instance
+            .request_adapter(&RequestAdapterOptions {
+                power_preference: PowerPreference::HighPerformance,
+                force_fallback_adapter: false,
+                compatible_surface: Some(&surface),
+                apply_limit_buckets: false,
+            })
+            .await?;
 
-        let (device, queue) = pollster::block_on(adapter.request_device(&DeviceDescriptor {
-            label: None,
-            required_features: Features::empty(),
-            required_limits: Limits::default(),
-            experimental_features: ExperimentalFeatures::disabled(),
-            memory_hints: MemoryHints::default(),
-            trace: Trace::Off,
-        }))?;
+        let (device, queue) = adapter
+            .request_device(&DeviceDescriptor {
+                label: None,
+                required_features: Features::empty(),
+                required_limits: Limits::downlevel_webgl2_defaults(),
+                default_queue: QueueDescriptor::default(),
+                experimental_features: ExperimentalFeatures::disabled(),
+                memory_hints: MemoryHints::Performance,
+                trace: Trace::Off,
+            })
+            .await?;
 
         let surface_caps = surface.get_capabilities(&adapter);
 
-        let surface_format = surface_caps
+        let format = surface_caps
             .formats
             .iter()
-            .find(|f| f.is_srgb())
             .copied()
-            .unwrap_or(surface_caps.formats[0]);
+            .find(TextureFormat::has_srgb_suffix)
+            .or_else(|| surface_caps.formats.first().copied())
+            .ok_or_else(|| anyhow!("surface incompatible with adapter (no supported formats)"))?;
+
+        let alpha_mode = if surface_caps
+            .alpha_modes
+            .contains(&CompositeAlphaMode::Opaque)
+        {
+            CompositeAlphaMode::Opaque
+        } else {
+            surface_caps.alpha_modes.first().copied().ok_or_else(|| {
+                anyhow!("surface incompatible with adapter (no supported alpha modes)")
+            })?
+        };
 
         let config = SurfaceConfiguration {
             usage: TextureUsages::RENDER_ATTACHMENT,
-            format: surface_format,
+            format,
+            color_space: SurfaceColorSpace::Auto,
             width: size.width,
             height: size.height,
-            present_mode: surface_caps.present_modes[0],
-            alpha_mode: surface_caps.alpha_modes[0],
-            view_formats: vec![],
+            present_mode: PresentMode::AutoVsync,
             desired_maximum_frame_latency: 2,
-            color_space: SurfaceColorSpace::Auto,
+            alpha_mode,
+            view_formats: vec![],
         };
 
         Ok(Self {
