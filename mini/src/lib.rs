@@ -57,8 +57,7 @@ fn init_logging() {
     tracing_subscriber::registry().with(fmt_layer).init();
 }
 
-#[wasm_bindgen]
-#[allow(clippy::missing_panics_doc)]
+#[wasm_bindgen(start)]
 pub fn run() {
     init_logging();
 
