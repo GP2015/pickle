@@ -17,7 +17,6 @@ impl Default for Program {
 }
 
 impl Program {
-    #[must_use]
     pub const fn new() -> Self {
         Self { objs: Vec::new() }
     }

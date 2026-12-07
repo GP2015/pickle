@@ -22,11 +22,12 @@ pub struct Renderer {
 }
 
 impl Renderer {
+    #[allow(clippy::future_not_send)]
     pub async fn new(window: Arc<Window>) -> Result<Self> {
         let size = window.inner_size();
 
         let instance = Instance::new(InstanceDescriptor {
-            backends: Backends::all(),
+            backends: Backends::GL,
             flags: InstanceFlags::empty(),
             memory_budget_thresholds: MemoryBudgetThresholds::default(),
             backend_options: BackendOptions::default(),
@@ -113,7 +114,7 @@ impl Renderer {
             return Ok(());
         }
 
-        let output = match self.surface.get_current_texture() {
+        let surface_texture = match self.surface.get_current_texture() {
             CurrentSurfaceTexture::Success(surface_texture)
             | CurrentSurfaceTexture::Suboptimal(surface_texture) => surface_texture,
             CurrentSurfaceTexture::Timeout
@@ -130,7 +131,7 @@ impl Renderer {
             }
         };
 
-        let view = output
+        let view = surface_texture
             .texture
             .create_view(&TextureViewDescriptor::default());
 
@@ -158,7 +159,7 @@ impl Renderer {
         });
 
         self.queue.submit(iter::once(encoder.finish()));
-        self.queue.present(output);
+        self.queue.present(surface_texture);
 
         self.window.request_redraw();
         Ok(())

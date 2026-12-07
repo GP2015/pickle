@@ -14,7 +14,6 @@ impl Default for ObjState {
 }
 
 impl ObjState {
-    #[must_use]
     pub const fn new() -> Self {
         Self {
             x: 0.0,

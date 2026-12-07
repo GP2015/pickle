@@ -15,7 +15,6 @@ impl Default for Object {
 }
 
 impl Object {
-    #[must_use]
     pub const fn new() -> Self {
         Self {
             start_fn: Vec::new(),

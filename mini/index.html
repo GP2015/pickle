@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>Pickle Mini</title>
+</head>
+
+<body>
+    <script type="module">
+        import init, { run } from './pkg/mini.js';
+        async function start() {
+            await init();
+            run();
+        }
+        start();
+    </script>
+</body>
+
+</html>

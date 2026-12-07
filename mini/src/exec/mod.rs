@@ -4,17 +4,18 @@ use crate::{exec::obj::ObjState, program::Program};
 use alloc::{vec, vec::Vec};
 use itertools::izip;
 
-pub struct Executor<'a> {
-    program: &'a Program,
+pub struct Executor {
+    program: Program,
     obj_states: Vec<ObjState>,
 }
 
-impl<'a> Executor<'a> {
-    #[must_use]
-    pub fn new(program: &'a Program) -> Self {
+impl Executor {
+    pub fn new(program: Program) -> Self {
+        let obj_states = vec![ObjState::default(); program.objs.len()];
+
         Self {
             program,
-            obj_states: vec![ObjState::default(); program.objs.len()],
+            obj_states,
         }
     }
 

@@ -1,14 +1,18 @@
-run:
-    cargo run
+build crate:
+    wasm-pack build {{crate}} --target web --no-opt
 
-build:
-    cargo build
+build-rel crate:
+    wasm-pack build {{crate}} --release --target web
 
-rbuild:
-    RUSTFLAGS="-C target-cpu=native" cargo build --release
+host:
+    python3 -m http.server 8080
 
-test:
-    cargo nextest run
+run crate: (build crate) host
+run-rel crate: (build-rel crate) host
+    
+
+check crate:
+    cargo clippy -p {{crate}} --target wasm32-unknown-unknown
 
 clean:
     cargo clean
