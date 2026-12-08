@@ -3,7 +3,7 @@ mod renderer;
 
 use crate::{
     app::{event::ProxyEvent, renderer::Renderer},
-    exec::Executor,
+    vm::VirtualMachine,
 };
 use alloc::sync::Arc;
 use anyhow::{Result, anyhow, bail};
@@ -24,16 +24,16 @@ fn poll_for_renderer(window: Arc<Window>, proxy: EventLoopProxy<ProxyEvent>) {
 }
 
 pub struct App {
-    executor: Executor,
+    vm: VirtualMachine,
     window: Option<Arc<Window>>,
     renderer: Option<Renderer>,
     proxy: EventLoopProxy<ProxyEvent>,
 }
 
 impl App {
-    pub fn new(executor: Executor, event_loop: &EventLoop<ProxyEvent>) -> Self {
+    pub fn new(vm: VirtualMachine, event_loop: &EventLoop<ProxyEvent>) -> Self {
         Self {
-            executor,
+            vm,
             window: None,
             renderer: None,
             proxy: event_loop.create_proxy(),
@@ -54,7 +54,7 @@ impl App {
 
         poll_for_renderer(window, self.proxy.clone());
 
-        self.executor.start();
+        self.vm.start();
 
         Ok(())
     }
@@ -120,7 +120,7 @@ impl ApplicationHandler<ProxyEvent> for App {
                     return;
                 };
 
-                self.executor.update();
+                self.vm.update();
 
                 if let Err(e) = renderer.render() {
                     error!("Render failed: {e}");

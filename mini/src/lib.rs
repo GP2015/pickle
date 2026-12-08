@@ -2,17 +2,17 @@
 extern crate alloc;
 
 mod app;
-mod exec;
 mod program;
+mod vm;
 
 use crate::{
     app::App,
-    exec::Executor,
     program::{
         Program,
         instr::{Instr, MotionVar},
         obj::Object,
     },
+    vm::VirtualMachine,
 };
 use tracing::{Level, error};
 use tracing_subscriber::{Layer, filter::Targets, layer::SubscriberExt, util::SubscriberInitExt};
@@ -71,8 +71,8 @@ pub fn run() {
 
     event_loop.set_control_flow(ControlFlow::Wait);
 
-    let executor = Executor::new(crate::test_program());
+    let vm = VirtualMachine::new(crate::test_program());
 
-    let app = App::new(executor, &event_loop);
+    let app = App::new(vm, &event_loop);
     event_loop.spawn_app(app);
 }

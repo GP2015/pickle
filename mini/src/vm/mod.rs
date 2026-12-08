@@ -1,15 +1,15 @@
 mod obj;
 
-use crate::{exec::obj::ObjState, program::Program};
+use crate::{program::Program, vm::obj::ObjState};
 use alloc::{vec, vec::Vec};
 use itertools::izip;
 
-pub struct Executor {
+pub struct VirtualMachine {
     program: Program,
     obj_states: Vec<ObjState>,
 }
 
-impl Executor {
+impl VirtualMachine {
     pub fn new(program: Program) -> Self {
         let obj_states = vec![ObjState::default(); program.objs.len()];
 
